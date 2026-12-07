@@ -8,4 +8,4 @@ add_executable(EvacSim
     src/main.cpp
 )
 
-target_include_directories(EvacSim PRIVATE includes)
+target_include_directories(EvacSim PRIVATE include)
