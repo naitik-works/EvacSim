@@ -27,6 +27,24 @@ The project aims to explore how different evacuation strategies affect evacuatio
 | Streamlit and Plotly | Planned interactive dashboard |
 | VHDL and GHDL | Planned digital controller simulation |
 
+## Initial System Design
+
+The initial simulation environment is a fictional single-floor office measuring 15 × 20 metres, represented as an undirected weighted graph containing 27 vertices and three building exits.
+
+The building model has been designed manually using a weighted graph, adjacency matrix, and adjacency list.
+
+The planned object-oriented architecture consists of three core classes:
+
+- `Node` — Represents building locations.
+- `Edge` — Represents physical connections between locations.
+- `Graph` — Manages nodes, edges, and adjacency relationships.
+
+Each physical edge will be stored only once, allowing both directions to share future congestion and hazard properties.
+
+### UML Class Diagram
+
+![EvacSim UML Class Diagram](docs/EvacSim_UML_Class_Diagram.png)
+
 ## Project Structure
 
 ```text
@@ -69,8 +87,12 @@ cmake --build build
 - [x] Project directory structure
 - [x] CMake build configuration
 - [x] Basic executable
-- [ ] Fresh clone build verification
-- [ ] Building graph representation
+- [x] Fresh clone build verification
+- [x] Building floor plan design
+- [x] Weighted graph modelling
+- [x] Adjacency matrix and adjacency list preparation
+- [x] Object-oriented architecture and UML design
+- [ ] Building graph implementation
 - [ ] Graph validation
 - [ ] BFS and DFS
 - [ ] Dijkstra's algorithm
@@ -86,7 +108,9 @@ cmake --build build
 
 Currently under active development.
 
-**Current phase:** Project foundation and initialization.
+**Completed phase:** Project foundation and system design.
+
+**Next phase:** Building graph implementation.
 
 ## Disclaimer
 
