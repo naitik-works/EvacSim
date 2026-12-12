@@ -1,6 +1,13 @@
-#include <iostream>
+#include "Graph.hpp"
 
 int main() {
-    std::cout << "Project initialized successfully!";
+    Graph buildingGraph;
+
+    // Create and add nodes
+
+    // Create and add edges
+
+    // Display the graph
+
     return 0;
 }
