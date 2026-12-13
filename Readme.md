@@ -4,7 +4,7 @@
 
 EvacSim is a modular, C++-based emergency evacuation simulation project designed to model human movement, evacuation routes, congestion, and environmental hazards within a building.
 
-The project aims to explore how different evacuation strategies affect evacuation efficiency through algorithms, object-oriented programming, and statistical analysis.
+The project explores how different evacuation strategies affect evacuation efficiency through graph algorithms, object-oriented programming, and statistical analysis.
 
 ## Project Objectives
 
@@ -17,42 +17,65 @@ The project aims to explore how different evacuation strategies affect evacuatio
 
 ## Technology Stack
 
-| Technology | Purpose |
+| Technology | Purpose | Status |
+|---|---|---|
+| C++17 | Core simulation engine | In use |
+| CMake | Build system | In use |
+| Git and GitHub | Version control | In use |
+| C++ Assertions | Unit testing | In use |
+| GoogleTest and CTest | Automated testing framework | Planned |
+| Python | Statistical analysis | Planned |
+| Streamlit and Plotly | Interactive dashboard | Planned |
+| VHDL and GHDL | Digital controller simulation | Planned |
+
+## System Design
+
+The initial simulation environment is a fictional single-floor office measuring 15 × 20 metres, represented as an undirected weighted graph.
+
+### Building Graph Specifications
+
+| Property | Value |
 |---|---|
-| C++ | Core simulation engine |
-| CMake | Build system |
-| Git and GitHub | Version control |
-| GoogleTest | Planned unit testing |
-| Python | Planned statistical analysis |
-| Streamlit and Plotly | Planned interactive dashboard |
-| VHDL and GHDL | Planned digital controller simulation |
+| Number of floors | 1 |
+| Total nodes | 27 |
+| Total edges | 32 |
+| Rooms | 8 |
+| Doors | 9 |
+| Junctions | 7 |
+| Exits | 3 |
+| Graph representation | Adjacency list |
+| Edge weight | Distance in metres |
 
-## Initial System Design
+### Core Architecture
 
-The initial simulation environment is a fictional single-floor office measuring 15 × 20 metres, represented as an undirected weighted graph containing 27 vertices and three building exits.
+- `Node` — Represents rooms, doors, junctions, and exits.
+- `Edge` — Represents weighted physical connections between nodes.
+- `Graph` — Manages nodes, edges, adjacency relationships, exit identification, and input validation.
 
-The building model has been designed manually using a weighted graph, adjacency matrix, and adjacency list.
+Each physical edge is stored only once and registered at both endpoints, allowing both directions to share future congestion and hazard properties.
 
-The planned object-oriented architecture consists of three core classes:
-
-- `Node` — Represents building locations.
-- `Edge` — Represents physical connections between locations.
-- `Graph` — Manages nodes, edges, and adjacency relationships.
-
-Each physical edge will be stored only once, allowing both directions to share future congestion and hazard properties.
+The implementation uses `std::unordered_map` and `std::vector` for graph storage and adjacency management.
 
 ### UML Class Diagram
 
-![EvacSim UML Class Diagram](docs/EvacSim_UML_Class_Diagram.png)
+![EvacSim UML Class Diagram](docs/class%20diagram.png)
 
 ## Project Structure
 
 ```text
 EvacSim/
-├── docs/           # Project documentation
-├── include/        # C++ header files
-├── src/            # C++ source files
-├── tests/          # Test cases
+├── docs/
+├── include/
+├── src/
+│   ├── Node.hpp
+│   ├── Edge.hpp
+│   ├── Graph.hpp
+│   └── main.cpp
+├── tests/
+│   ├── node-test.cpp
+│   ├── edge-test.cpp
+│   ├── graph-test.cpp
+│   └── test-floor-graph.cpp
 ├── .gitignore
 ├── CMakeLists.txt
 └── Readme.md
@@ -62,8 +85,8 @@ EvacSim/
 
 ### Prerequisites
 
-- C++ compiler
-- CMake
+- C++17-compatible compiler
+- CMake 3.16 or later
 - Git
 
 ### Build
@@ -81,37 +104,85 @@ cmake --build build
 .\build\EvacSim.exe
 ```
 
+For multi-configuration builds, the executable may be located at `build\Debug\EvacSim.exe`.
+
+### Expected Output
+
+```text
+=============================
+        EVACSIM GRAPH
+=============================
+Total Nodes : 27
+Total Edges : 32
+Total Exits : 3
+Exit IDs    : 401, 402, 403
+```
+
+The current implementation displays the building graph and its adjacency relationships. Automatic route calculation is planned for a subsequent development phase.
+
+## Automated Testing
+
+EvacSim currently uses assertion-based unit testing following the Arrange, Act, Assert (AAA) pattern.
+
+| Test suite | Test functions | Status |
+|---|---:|---|
+| Node unit tests | 7 | Passed |
+| Edge unit tests | 7 | Passed |
+| Graph unit tests | — | Pending |
+| Full-floor validation | — | Pending |
+
+**Total passing test functions: 14**, based on local execution.
+
+### Run Unit Tests
+
+Using GCC or MinGW from the project root after completing the build steps:
+
+```powershell
+g++ -std=c++17 tests/node-test.cpp -o build/node-test.exe
+.\build\node-test.exe
+
+g++ -std=c++17 tests/edge-test.cpp -o build/edge-test.exe
+.\build\edge-test.exe
+```
+
+Assertions must remain enabled when running these tests. GoogleTest and CTest integration is planned.
+
 ## Development Progress
 
-- [x] Repository initialization
-- [x] Project directory structure
+- [x] Repository initialization and project structure
 - [x] CMake build configuration
-- [x] Basic executable
-- [x] Fresh clone build verification
 - [x] Building floor plan design
 - [x] Weighted graph modelling
 - [x] Adjacency matrix and adjacency list preparation
 - [x] Object-oriented architecture and UML design
-- [ ] Building graph implementation
-- [ ] Graph validation
-- [ ] BFS and DFS
-- [ ] Dijkstra's algorithm
+- [x] Node, Edge, and Graph implementation
+- [x] Complete building graph implementation
+- [x] Manual graph verification
+- [x] Node unit testing
+- [x] Edge unit testing
+- [ ] Graph unit testing and input validation testing
+- [ ] Full-floor automated validation
+- [ ] GoogleTest and CTest integration
+- [ ] Breadth-First Search (BFS)
+- [ ] Depth-First Search (DFS)
+- [ ] Dijkstra's shortest-path algorithm
 - [ ] Single-person evacuation
 - [ ] Multi-person evacuation and congestion
-- [ ] Hazard modelling
-- [ ] Dynamic rerouting
+- [ ] Hazard modelling and dynamic rerouting
 - [ ] Statistical analysis
 - [ ] Emergency controller
 - [ ] Interactive dashboard
 
 ## Project Status
 
-Currently under active development.
+**Status:** Under active development.
 
-**Completed phase:** Project foundation and system design.
+**Completed phase:** Project foundation, system design, and building graph implementation.
 
-**Next phase:** Building graph implementation.
+**Current phase:** Automated testing and graph validation.
+
+**Next phase:** Graph traversal and shortest-path algorithms.
 
 ## Disclaimer
 
-EvacSim is an educational simulation project and is not intended for real-world emergency evacuation planning or safety-critical applications.
+EvacSim is an educational simulation project and is not intended for real-world emergency evacuation planning or safety-critical applications. Software testing does not establish the real-world validity of simulation results.
