@@ -61,7 +61,7 @@ public:
         }
 
         if (!std::isfinite(distance) || distance <= 0.0) {
-            throw std::invalid_argument(
+            throw std::out_of_range(
                 "Distance must be finite and greater than zero."
             );
         }
@@ -159,6 +159,9 @@ public:
                     break;
                 case NodeType::EXIT:
                     type = "EXIT";
+                    break;
+                case NodeType::DOOR:
+                    type = "DOOR";
                     break;
                 default:
                     type = "UNKNOWN";

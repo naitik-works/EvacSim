@@ -4,6 +4,7 @@ using namespace std;
 
 enum class NodeType {
     ROOM,
+    DOOR,
     JUNCTION,
     EXIT
 };
