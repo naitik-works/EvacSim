@@ -1,68 +1,69 @@
 # EvacSim — Emergency Evacuation Simulator
 
-## Overview
+EvacSim is a **C++17** project for exploring building evacuation through graph algorithms and simulation. The current version models a fictional single-floor office as an **undirected, weighted graph**, identifies reachable exits, and finds the shortest-distance route to an exit.
 
-EvacSim is a modular **C++17** project for exploring building evacuation through graph algorithms and simulation. Its initial environment is a fictional, single-floor office represented as an undirected, weighted graph.
+**Current status:** Graph construction, BFS, Dijkstra, and their tests are implemented. **Person movement and evacuation-time simulation are not implemented yet.**
 
-**Current status:** The building graph and its tests are implemented. Automatic route-finding and movement simulation have not yet been implemented.
+## Implemented Features
 
-## Project Goals
+- Model rooms, doors, junctions, and exits as nodes connected by weighted edges.
+- Find **all reachable exits** from a starting node using breadth-first search (BFS).
+- Select the **nearest reachable exit by distance** and reconstruct its route using Dijkstra's algorithm.
+- Use a shared floor builder in the application and tests.
+- Run six CTest suites covering graph components, floor data, and routing.
 
-- Model rooms, doors, junctions, exits, and their connections.
-- Implement BFS, DFS, and Dijkstra's shortest-path algorithm.
-- Simulate individual and multi-person evacuation.
-- Investigate congestion, hazards, and dynamic rerouting.
-- Analyse simulation results with statistical methods and a dashboard.
-- Explore an emergency controller using finite-state machines.
-
-## Technology Stack
-
-| Technology | Purpose | Status |
-|---|---|---|
-| C++17 | Graph implementation and future simulation engine | In use |
-| CMake | Application build | In use |
-| Git / GitHub | Version control | In use |
-| C++ `assert()` | Unit and floor-graph tests | In use |
-| CTest / GoogleTest | Test automation and framework | Planned |
-| Python | Statistical analysis | Planned |
-| Streamlit / Plotly | Interactive dashboard | Planned |
-| VHDL / GHDL | Digital controller simulation | Planned |
-
-## Building Graph
-
-The first floor is a fictional **15 × 20 metre** office based on the corrected adjacency matrix in `EvacSim_corrected_adjacency_matrix.xlsx`.
+## Floor Model
 
 | Property | Value |
 |---|---:|
 | Floors | 1 |
+| Fictional floor dimensions | 15 × 20 m |
 | Nodes | 27 |
-| Edges | 32 |
-| Rooms | 8 |
-| Doors | 9 |
-| Junctions | 7 |
-| Exits | 3 (IDs `401`, `402`, `403`) |
-| Representation | Undirected weighted graph using adjacency lists |
+| Undirected edges | 32 |
+| Rooms / doors / junctions | 8 / 9 / 7 |
+| Exits | 3 (`401`, `402`, `403`) |
 | Edge weights | Distances in metres |
 
-Each physical connection is stored as **one edge** and registered at both endpoints. The corrected connections `4–114` (2.0 m) and `7–117` (3.5 m) are included. Node `8` connects directly to junction `201` (3.0 m).
+The layout is based on `EvacSim_corrected_adjacency_matrix.xlsx`. The workbook is a **design reference**, not a runtime input: connections are defined in `src/FloorGraph.hpp`. Each physical connection is stored once and registered at both endpoints.
 
-The Excel workbook is a **design reference**, not a runtime input: the floor data is currently defined in C++.
+## Route Finding
 
-## Architecture
+```text
+Starting node
+     |
+     v
+BFS -> all reachable exits
+     |
+     v
+Dijkstra -> shortest weighted route to a reachable exit
+     |
+     v
+Exit ID + ordered path + total distance
+```
 
-- **`src/Node.hpp`** — Represents a room, door, junction, or exit.
-- **`src/Edge.hpp`** — Represents a weighted connection between nodes.
-- **`src/Graph.hpp`** — Manages nodes, edges, adjacency, exits, and validation.
-- **`src/FloorGraph.hpp`** — Provides the shared `buildFloorGraph()` function for the current floor.
-- **`src/main.cpp`** — Calls the shared builder, verifies basic counts, and displays the floor graph.
+BFS checks **connectivity**; Dijkstra considers **edge distances**. The application currently uses a fixed start node (`6` in `src/main.cpp`) and prints the route result.
 
-Both the application and `tests/test-floor-graph.cpp` call **the same** `buildFloorGraph()` function. The floor tests retain independent expected connections and distances, so they can detect mistakes in the shared floor definition.
+Example from **Room 4**:
 
-The `Graph` class uses `std::unordered_map` and `std::vector` for storage. `FloorGraph.hpp` is currently header-only; no separate floor-builder `.cpp` file is required.
+```text
+Reachable exits: 401, 402, 403
+Nearest exit: 403
+Shortest path: 4 -> 114 -> 403
+Total distance: 4 m
+```
 
-### UML Class Diagram
+This calculates a route; it does **not** simulate a person's movement or evacuation time.
 
-![EvacSim UML Class Diagram](docs/class%20diagram.png)
+## Technology Stack
+
+| Technology | Role | Status |
+|---|---|---|
+| C++17 | Graph and routing engine | In use |
+| CMake / CTest | Build and local testing | In use |
+| C++ `assert()` | Test checks | In use |
+| Git / GitHub | Version control | In use |
+| Python, Streamlit / Plotly | Analysis and dashboard | Future |
+| VHDL / GHDL | Controller experiments | Future |
 
 ## Project Structure
 
@@ -76,111 +77,102 @@ EvacSim/
 │   ├── Edge.hpp
 │   ├── Graph.hpp
 │   ├── FloorGraph.hpp
+│   ├── Bfs.hpp
+│   ├── Dijkstra.hpp
 │   └── main.cpp
 ├── tests/
 │   ├── node-test.cpp
 │   ├── edge-test.cpp
 │   ├── graph-test.cpp
-│   └── test-floor-graph.cpp
-├── .gitignore
+│   ├── test-floor-graph.cpp
+│   ├── bfs-test.cpp
+│   └── dijkstra-test.cpp
 ├── CMakeLists.txt
+├── .gitignore
 └── Readme.md
 ```
 
+- **`Node.hpp`, `Edge.hpp`, `Graph.hpp`** — Building graph model and validation.
+- **`FloorGraph.hpp`** — Shared `buildFloorGraph()` function for the sample layout.
+- **`Bfs.hpp`** — `findReachableExits(graph, startNodeId)`.
+- **`Dijkstra.hpp`** — `findShortestExitPath(graph, startNodeId, reachableExits)`; returns exit, path, and distance.
+- **`main.cpp`** — Builds the floor, runs both algorithms, and prints the result.
+
+### Class Diagram
+
+![EvacSim UML class diagram](docs/class%20diagram.png)
+
+*The diagram describes the original graph model; newer routing functions may not appear in it yet.*
+
 ## Build and Run
 
-### Requirements
+**Requirements:** CMake 3.16+ and a C++17-compatible compiler (GCC/MinGW or MSVC).
 
-- C++17-compatible compiler (for example, GCC / MinGW)
-- CMake 3.16 or later
-- Git
-
-From the project root:
+Open PowerShell in the project root (`D:\EvacSim`):
 
 ```powershell
-cmake -S . -B build
-cmake --build build
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Debug
 ```
 
-Run the application on Windows:
+Run the app using the executable path created by your generator:
 
 ```powershell
-.\build\EvacSim.exe
+.\build\EvacSim.exe         # MinGW Makefiles / single-configuration
+.\build\Debug\EvacSim.exe   # Visual Studio / multi-configuration
 ```
 
-With a multi-configuration generator, the executable may instead be at `build\Debug\EvacSim.exe`.
-
-The application displays graph nodes, connections, and exits. **It does not yet calculate evacuation routes.**
+CMake GUI configures and generates the build; it does not compile the executables by itself.
 
 ## Testing
 
-The project currently uses standalone assertion-based test executables following the Arrange–Act–Assert pattern.
+The project has **six CTest suites** containing **75 test functions** in total.
 
-| Test file | Test cases | Focus |
+| CTest suite | Test functions | Focus |
 |---|---:|---|
-| `tests/node-test.cpp` | 7 | Node properties and behaviour |
-| `tests/edge-test.cpp` | 7 | Edge properties and behaviour |
-| `tests/graph-test.cpp` | 36 | Graph operations, input validation, and consistency |
-| `tests/test-floor-graph.cpp` | 10 | Floor nodes, connections, distances, exits, and reachability |
-| **Total** | **60** | |
+| `NodeTests` | 7 | Node behavior |
+| `EdgeTests` | 7 | Edge behavior |
+| `GraphTests` | 36 | Graph operations and validation |
+| `FloorGraphTests` | 10 | Layout data and connectivity |
+| `BFSTests` | 7 | Reachability and edge cases |
+| `DijkstraTests` | 8 | Shortest paths and BFS integration |
+| **Total** | **75** | |
 
-These test suites have been reported as passing locally. They are **not yet registered with CMake/CTest or continuous integration**.
-
-### Run Tests Manually (Windows PowerShell)
-
-Run from the project root after creating the `build` directory:
+Run all suites from the project root:
 
 ```powershell
-cmake -S . -B build
-
-g++ -std=c++17 -Wall -Wextra -pedantic tests/node-test.cpp -o build/node-test.exe
-.\build\node-test.exe
-
-g++ -std=c++17 -Wall -Wextra -pedantic tests/edge-test.cpp -o build/edge-test.exe
-.\build\edge-test.exe
-
-g++ -std=c++17 -Wall -Wextra -pedantic tests/graph-test.cpp -o build/graph-test.exe
-.\build\graph-test.exe
-
-g++ -std=c++17 -Wall -Wextra -pedantic tests/test-floor-graph.cpp -o build/test-floor-graph.exe
-.\build\test-floor-graph.exe
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
 ```
 
-**Do not use `-DNDEBUG` when compiling tests:** it disables `assert()` checks. Floor connectivity tests establish graph reachability, not real-world evacuation safety.
+These suites have been **reported as passing locally**. Tests use C++ `assert()`; no GoogleTest installation is required.
 
-## Development Progress
+## Development Roadmap
 
-### Completed
+**Completed**
+- [x] Graph classes and single-floor representation
+- [x] Graph and floor tests
+- [x] BFS exit-reachability search and tests
+- [x] Dijkstra shortest-path search and tests
+- [x] BFS → Dijkstra integration in `main.cpp`
+- [x] CMake/CTest registration for all six suites
 
-- [x] Repository setup and CMake application build
-- [x] Single-floor design and corrected adjacency matrix
-- [x] Object-oriented architecture and UML diagram
-- [x] Node, Edge, and Graph classes
-- [x] Full-floor graph (27 nodes, 32 edges, 3 exits)
-- [x] Node and Edge unit tests (7 each)
-- [x] Graph unit tests (36)
-- [x] Floor graph tests (10)
-- [x] Shared `FloorGraph.hpp` builder used by the application and floor tests
+**Next: Single-person evacuation simulation**
+- [ ] Design an evacuee and simulation-state model
+- [ ] Simulate movement along the selected path over time
+- [ ] Define walking-speed and time-step assumptions
+- [ ] Calculate evacuation time and test movement behavior
 
-### Next
+**Later:** Multiple people and congestion; hazards and rerouting; statistics and UI; optional emergency-controller prototype. DFS is **not required** for the current routing pipeline.
 
-- [ ] Register test executables with CMake and CTest
-- [ ] Consider GoogleTest and automated CI checks
-- [ ] Implement and test breadth-first search (BFS)
-- [ ] Implement and test depth-first search (DFS)
-- [ ] Implement and test Dijkstra's shortest-path algorithm
-- [ ] Implement single-person evacuation
-- [ ] Implement multi-person evacuation and congestion
-- [ ] Add hazards and dynamic rerouting
-- [ ] Add statistical analysis, dashboard, and emergency-controller prototype
+## Known Limitations
 
-## Current Limitations
-
-- The floor layout is hardcoded in `FloorGraph.hpp`; the application does not import Excel at runtime.
-- Some node names and classifications remain provisional.
-- Tests use `assert()` and are not integrated into CTest or CI.
-- Route-finding, agent movement, congestion, and hazard simulation are not yet implemented.
+- The floor is fictional, static, and currently defined in C++; some node names are provisional.
+- The start node is hardcoded; there is no interactive input or UI yet.
+- Movement, evacuation timing, hazards, blocked routes, and congestion are not yet modeled.
+- **Case-sensitivity issue:** The repository contains `src/Bfs.hpp`, but the BFS and Dijkstra test files currently include `../src/BFS.hpp`. Align these names before building on case-sensitive systems such as Linux.
 
 ## Disclaimer
 
-EvacSim is an educational simulation project. Its graph and software tests **do not establish suitability for real-world emergency evacuation planning or safety-critical decisions**.
+EvacSim is an **educational and experimental project**, not a validated emergency-planning or life-safety system. Correct algorithm tests do not establish that its outputs are safe for real-world evacuation decisions.
