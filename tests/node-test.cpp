@@ -72,5 +72,6 @@ int main() {
     testExitIsExit();
     testJunctionIsNotExit();
 std::cout << "\nAll Node tests passed successfully.\n";   
+assert(1 == 2);  // Temporary CI failure verification
     return 0;
 }
