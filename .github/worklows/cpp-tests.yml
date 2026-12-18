@@ -1,0 +1,53 @@
+name: EvacSim C++ Tests
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+
+    name: Build and Test EvacSim
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    steps:
+
+      # Step 1: Download repository source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Check installed build tools
+      - name: Check Build Tools
+        run: |
+          cmake --version
+          g++ --version
+
+      # Step 3: Configure CMake
+      - name: Configure CMake
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DBUILD_TESTING=ON
+
+      # Step 4: Build application and tests
+      - name: Build Project
+        run: |
+          cmake --build build --parallel 2
+
+      # Step 5: Execute automated tests
+      - name: Run CTest
+        run: |
+          ctest --test-dir build \
+            --output-on-failure \
+            --no-tests=error
